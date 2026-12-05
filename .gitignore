@@ -1,0 +1,13 @@
+node_modules/
+dist/
+build/
+.env
+.env.local
+*.log
+.DS_Store
+
+# local SQLite database
+backend/data/
+
+# old duplicate copy kept only as a local backup
+_archive/
