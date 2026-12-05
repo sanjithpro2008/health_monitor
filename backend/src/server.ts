@@ -7,6 +7,7 @@ import { db, initDb } from './database/db';
 import { seedDemoUsers } from './services/authService';
 import { listDevices, sweepStaleDevices } from './services/deviceService';
 import { startEcgWriter, stopEcgWriter } from './services/ecgService';
+import { startSupabaseBridge, stopSupabaseBridge } from './services/supabaseBridge';
 import { hub } from './websocket/hub';
 
 initDb();
@@ -22,6 +23,7 @@ hub.attach(server);
 hub.setSnapshotProvider(() => listDevices().map((d) => ({ event: 'device_status' as const, payload: d })));
 
 startEcgWriter();
+startSupabaseBridge();
 const sweeper = setInterval(sweepStaleDevices, 2000);
 
 server.on('error', (err: NodeJS.ErrnoException) => {
@@ -46,6 +48,7 @@ server.listen(env.port, env.host, () => {
 function shutdown(signal: string): void {
   logger.info(`${signal} received, shutting down`);
   clearInterval(sweeper);
+  stopSupabaseBridge();
   stopEcgWriter();
   hub.close();
   server.close(() => {
